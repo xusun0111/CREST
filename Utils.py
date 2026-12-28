@@ -13,7 +13,6 @@ import torch_geometric
 import time
 import argparse
 
-
 def dimensional_sample_random(sample_size, x, edge_index, if_rand=False):
     with pt.no_grad():
         if if_rand != True:
