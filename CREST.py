@@ -109,7 +109,26 @@ class (nn.Module):
         labels = torch.arange(sim.size(0), device=sim.device)
         loss = F.cross_entropy(sim, labels)
         return loss
-
+        
+    def batched_infonce_loss(self, z_g, z_t, batch_size, temperature=0.2):
+        if batch_size < 2:
+            raise ValueError("batch_size must be at least 2")
+        num_nodes = z_g.size(0)
+        z_g = F.normalize(z_g, dim=1)
+        z_t = F.normalize(z_t, dim=1)
+        if num_nodes > batch_size:
+            order = torch.randperm(num_nodes, device=z_g.device)
+            z_g = z_g[order]
+            z_t = z_t[order]
+        num_batches = (num_nodes + batch_size - 1) // batch_size
+        loss = z_g.new_zeros(())
+        for g_batch, t_batch in zip(z_g.tensor_split(num_batches), z_t.tensor_split(num_batches)):
+            logits = (g_batch @ t_batch.T) / temperature
+            labels = torch.arange(g_batch.size(0), device=logits.device)
+            loss = loss + F.cross_entropy(logits, labels, reduction="sum")
+            loss = loss + F.cross_entropy(logits.T, labels, reduction="sum")
+        return loss / (2 * num_nodes)
+        
     def dim_loss_fn(self):
         return self.dnn.dimensional_loss()
 
