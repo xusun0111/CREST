@@ -8,7 +8,6 @@ from torch_geometric.data import Data
 from torch_geometric.utils import to_undirected
 
 def load_dataset(dataset_name, dataset_dir):
-
     print('Dataloader: Loading Dataset', dataset_name)
     assert dataset_name in ['Cora', 'CiteSeer', 'PubMed',
                             'dblp', 'Photo' ,'Computers',
