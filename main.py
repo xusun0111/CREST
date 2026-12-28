@@ -59,6 +59,7 @@ def run(args):
             z_g, z_t = model(data.x,
                              data.second_order_edge_index)
             loss_ssl = (model.infonce_loss(z_g, z_t) + model.infonce_loss(z_t, z_g)) / 2
+            loss_ssl = model.batched_infonce_loss(z_g, z_t, args.contrast_batch_size)
             loss_sig_cross = model.dim_loss_fn()
             loss = losslam_ssl * loss_ssl + losslam_sig_cross * loss_sig_cross
             loss.backward()
@@ -101,6 +102,8 @@ if __name__ == '__main__':
 
     parser.add_argument('--hid_units', type=int, default=1024, help='representation size')
     parser.add_argument('--sample_size', type=int, default=183, help='node sample batch size')
+    parser.add_argument('--contrast_batch_size', type=int, default=256,
+                        help='Maximum number of nodes per InfoNCE batch (at least 2)')
     parser.add_argument('--feature_signal_dim', type=int, default=1024, help='feature signal dim')
     parser.add_argument('--losslam_ssl', type=float, default=0.1, help='hyper-parameter of ssl loss')
     parser.add_argument('--losslam_sig_cross', type=float, default=100, help='hyper-parameter of sig_cross loss')
